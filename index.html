@@ -6,19 +6,29 @@
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0}
-body{background:#141a2e;display:flex;align-items:center;justify-content:center}
+body{background:#141a2e;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game-shell{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,44px);width:min(100vw,1120px);height:100%;padding:clamp(10px,2vw,24px);box-sizing:border-box}
 canvas{width:min(100%,62.5vh);max-height:100%;aspect-ratio:5/8;touch-action:none;user-select:none;-webkit-user-select:none}
+#desktop-panel{display:none;width:min(28vw,300px);color:#dce7ff;font:15px/1.65 system-ui,sans-serif}
+#desktop-panel h2{margin:0 0 14px;color:#ffd166;font-size:22px}
+#desktop-panel p{margin:0 0 18px;color:#aebbd6}
+#desktop-panel .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-bottom:20px}
+#desktop-panel kbd{display:inline-block;padding:2px 7px;border:1px solid #61708e;border-bottom-width:2px;border-radius:5px;background:#202c48;color:#fff;font:12px system-ui,sans-serif;text-align:center}
+#desktop-panel strong{color:#8ecae6;font-weight:600}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#desktop-panel{display:block}}
+@media (max-width:899px){#game-shell{padding:0;gap:0}body{overflow:auto}}
 #dlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;font-family:system-ui,sans-serif}
 #dlg div{background:#1d2742;color:#fff;padding:20px;border-radius:12px;width:min(280px,80vw);text-align:center}
 #nm{width:100%;box-sizing:border-box;font-size:18px;padding:8px;margin:0 0 12px}
 #dlg button{font-size:16px;padding:8px 14px;margin:0 4px;border:0;border-radius:8px;cursor:pointer}
 </style></head><body>
-<canvas id="c" width="400" height="640" aria-label="1대1 농구 게임"></canvas>
+<main id="game-shell"><canvas id="c" width="400" height="640" aria-label="1대1 농구 게임"></canvas><aside id="desktop-panel" aria-label="노트북 조작 안내"><h2>노트북 조작</h2><p>터치 조작은 숨기고 키보드로 플레이할 수 있게 했어요. 게임 화면은 원래 비율을 유지합니다.</p><div class="keys"><strong>이동</strong><span><kbd>방향키</kbd> 또는 <kbd>WASD</kbd></span><strong>슛</strong><span><kbd>Space</kbd> 길게 누른 뒤 떼기</span><strong>페이크</strong><span><kbd>Space</kbd> 짧게 누르기</span><strong>돌파</strong><span><kbd>Shift</kbd></span><strong>기술</strong><span><kbd>E</kbd> + 방향키</span><strong>일시정지</strong><span><kbd>Esc</kbd></span></div><p>시작 화면에서 <kbd>1</kbd> 쉬움, <kbd>2</kbd> 보통, <kbd>3</kbd> 어려움을 선택하세요.</p></aside></main>
 <div id="dlg"><div><p id="dt"></p><input id="nm" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off"><button id="ok">저장</button><button id="no">저장 안 함</button></div></div>
 <script>
 const c=document.getElementById('c');let x=c.getContext('2d');const H={x:200,y:130},rnd=Math.random;
 let me,ai,own,shot,loose,meter,clock,msg,msgT=0,over,started=false,wait=0;
 const keys={},stick={id:null,x:80,y:575,dx:0,dy:0};
+const desktopMode=matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches;
 let shootId=null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),other=p=>p==me?ai:me;
 const P=(col,name)=>({col,name,x:200,y:400,z:0,vz:0,cd:0,dash:0,dcd:0,score:0,fx:0,fy:-1,stun:0,streak:0,st:100});
@@ -178,10 +188,10 @@ function draw(){
  x.fillStyle='#000a';x.fillRect(14,40,90,8);x.fillStyle=me.sp>=100?'#ffd166':'#8ecae6';x.fillRect(14,40,Math.min(100,me.sp)*.9,8);if(me.sp>=100)text('⚡필살기 준비!',200,480,18,'#ffd166');text(Math.floor(Math.ceil(left2)/60)+':'+String(Math.ceil(left2)%60).padStart(2,'0'),200,17,24);text(Math.ceil(clock),200,42,16,'#ffd166');
  if(meter!==null&&own==me){x.fillStyle='#000a';x.fillRect(100,498,200,14);x.fillStyle='#3ddc84';x.fillRect(234,498,32,14);x.fillStyle='#fff';x.fillRect(98+meter*200,494,5,22)}
  if(msgT>0)text(msg,200,300,28,'#ffd166');
- circ(80,575,50,'#ffffff1c');circ(80+stick.dx*28,575+stick.dy*28,22,'#fff9');
- circ(330,575,46,own==me?'#f77f00':'#457b9d');text(own==me?'슛':meter!==null||shot?'블록':'스틸',330,575,22);
- circ(250,536,28,own==me&&me.st>=25?'#8e44ad':'#555');text('기술',250,536,15);
- circ(225,592,32,me.dcd>0?'#555':'#2a9d8f');text('돌파',225,592,16);
+ if(!desktopMode){circ(80,575,50,'#ffffff1c');circ(80+stick.dx*28,575+stick.dy*28,22,'#fff9');
+  circ(330,575,46,own==me?'#f77f00':'#457b9d');text(own==me?'슛':meter!==null||shot?'블록':'스틸',330,575,22);
+  circ(250,536,28,own==me&&me.st>=25?'#8e44ad':'#555');text('기술',250,536,15);
+  circ(225,592,32,me.dcd>0?'#555':'#2a9d8f');text('돌파',225,592,16);}
  if(!started||over){x.fillStyle='#000c';x.fillRect(0,0,400,640);
   if(over){text(me.score>ai.score?'승리!':me.score<ai.score?'패배':'무승부',200,260,52,'#ffd166');text(me.score+' : '+ai.score,200,330,36);text('야투 '+me.hit+'/'+me.tries+'  덩크 '+me.dk+'  스틸 '+me.stl,200,370,18);text(LV[lvl]+' TOP 3',200,418,20,'#8ecae6');[0,1,2].forEach(i=>{const r=ranks[lvl][i];text((i+1)+'등  '+(r?r.n+'  '+r.s+'점':'-'),200,452+i*30,18)});text('화면을 눌러 난이도 선택',200,570,18,'#3ddc84')}
   else{text('1대1 길거리 농구',200,170,32,'#ffd166');['2분 동안 더 많이 넣으면 승리','넣으면 계속 공격, 10점 채우면 교대','슛: 꾹 눌러 점프, 초록에서 떼기','수비: 스틸, 상대가 뛰면 블록','돌파와 기술로 제치기'].forEach((t,i)=>text(t,200,240+i*34,17));
