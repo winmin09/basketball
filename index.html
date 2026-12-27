@@ -15,14 +15,14 @@ canvas{width:min(100%,62.5vh);max-height:100%;aspect-ratio:5/8;touch-action:none
 #desktop-panel .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-bottom:20px}
 #desktop-panel kbd{display:inline-block;padding:2px 7px;border:1px solid #61708e;border-bottom-width:2px;border-radius:5px;background:#202c48;color:#fff;font:12px system-ui,sans-serif;text-align:center}
 #desktop-panel strong{color:#8ecae6;font-weight:600}
-@media (hover:hover) and (pointer:fine) and (min-width:900px){#desktop-panel{display:block}canvas{width:min(75vh,calc(100vw - 360px));aspect-ratio:3/4}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#desktop-panel{display:block}}
 @media (max-width:899px){#game-shell{padding:0;gap:0}body{overflow:auto}}
 #dlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;font-family:system-ui,sans-serif}
 #dlg div{background:#1d2742;color:#fff;padding:20px;border-radius:12px;width:min(280px,80vw);text-align:center}
 #nm{width:100%;box-sizing:border-box;font-size:18px;padding:8px;margin:0 0 12px}
 #dlg button{font-size:16px;padding:8px 14px;margin:0 4px;border:0;border-radius:8px;cursor:pointer}
 </style></head><body>
-<main id="game-shell"><canvas id="c" width="400" height="640" aria-label="1대1 농구 게임"></canvas><aside id="desktop-panel" aria-label="노트북 조작 안내"><h2>노트북 조작</h2><p>터치 조작은 숨기고 키보드로 플레이할 수 있게 했어요. 게임 화면은 원래 비율을 유지합니다.</p><div class="keys"><strong>이동</strong><span><kbd>방향키</kbd> 또는 <kbd>WASD</kbd></span><strong>슛</strong><span><kbd>Space</kbd> 길게 누른 뒤 떼기</span><strong>페이크</strong><span><kbd>Space</kbd> 짧게 누르기</span><strong>돌파</strong><span><kbd>Shift</kbd></span><strong>기술</strong><span><kbd>E</kbd> + 방향키</span><strong>일시정지</strong><span><kbd>Esc</kbd></span></div><p>시작 화면에서 <kbd>1</kbd> 쉬움, <kbd>2</kbd> 보통, <kbd>3</kbd> 어려움을 선택하세요.</p></aside></main>
+<main id="game-shell"><canvas id="c" width="400" height="640" aria-label="1대1 농구 게임"></canvas><aside id="desktop-panel" aria-label="노트북 조작 안내"><h2>노트북 조작</h2><p>터치 조작은 숨기고 키보드로 플레이할 수 있게 했어요. 게임 화면은 원래 비율을 유지합니다.</p><div class="keys"><strong>이동</strong><span><kbd>방향키</kbd> 또는 <kbd>WASD</kbd></span><strong>슛</strong><span><kbd>J</kbd> 길게 누른 뒤 떼기</span><strong>페이크</strong><span><kbd>J</kbd> 짧게 누르기</span><strong>돌파</strong><span><kbd>K</kbd></span><strong>기술</strong><span><kbd>L</kbd> + 방향키</span><strong>일시정지</strong><span><kbd>Esc</kbd></span></div><p>시작 화면에서 <kbd>1</kbd> 쉬움, <kbd>2</kbd> 보통, <kbd>3</kbd> 어려움을 선택하세요.</p></aside></main>
 <div id="dlg"><div><p id="dt"></p><input id="nm" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off"><button id="ok">저장</button><button id="no">저장 안 함</button></div></div>
 <script>
 const c=document.getElementById('c');let x=c.getContext('2d');const H={x:200,y:130},rnd=Math.random;
@@ -161,7 +161,7 @@ function man(p){const t=performance.now(),mine=p==me,has=own==p,dk=shot&&shot.du
  const top=p.y-p.z-88*sc;text((p.streak>=2?'🔥 ':'')+p.name+(p.stun>0?' 💫':''),p.x,top,11);
  x.fillStyle='#0008';x.fillRect(p.x-16,p.y+9,32,4);x.fillStyle=p.st<30?'#ff5a5a':'#3ddc84';x.fillRect(p.x-16,p.y+9,p.st*.32,4)}
 let bg,bgl=-1,S=1;
-function fit(){const W=desktopMode?480:400;S=Math.max(1,Math.min(4,(c.getBoundingClientRect().width||W)/W*(globalThis.devicePixelRatio||1)));c.width=Math.round(W*S);c.height=Math.round(640*S);x.setTransform(S,0,0,S,desktopMode?40*S:0,0);x.imageSmoothingQuality='high';bgl=-1}
+function fit(){S=Math.max(1,Math.min(4,(c.getBoundingClientRect().width||400)/400*(globalThis.devicePixelRatio||1)));c.width=Math.round(400*S);c.height=Math.round(640*S);x.setTransform(S,0,0,S,0,0);x.imageSmoothingQuality='high';bgl=-1}
 fit();onresize=fit;
 function arena(){bgl=lvl;bg=document.createElement('canvas');bg.width=440*S;bg.height=680*S;const main=x;x=bg.getContext('2d');x.scale(S,S);x.translate(20,20);
  x.fillStyle='#090d1a';x.fillRect(-20,-20,440,680);
@@ -177,7 +177,6 @@ function arena(){bgl=lvl;bg=document.createElement('canvas');bg.width=440*S;bg.h
  line(200,118,200,70,'#667',9);const gl=x.createLinearGradient(155,36,245,94);gl.addColorStop(0,'#dff0ffaa');gl.addColorStop(.5,'#9cc4ee44');gl.addColorStop(1,'#dff0ff88');x.fillStyle=gl;x.fillRect(155,36,90,56);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(155,36,90,56);x.strokeStyle='#ff4127';x.strokeRect(184,60,32,24);
  x=main}
 function draw(){
- if(desktopMode){x.save();x.setTransform(S,0,0,S,0,0);x.fillStyle='#090d1a';x.fillRect(0,0,480,640);x.fillStyle='#34486f';x.fillRect(0,494,480,146);x.restore()}
  if(bgl!=lvl)arena();x.drawImage(bg,-20,-20,440,680);
  if(net>0)for(let i=0;i<14;i++)circ(rnd()*400,36+rnd()*66,1.8,'#fff');
  [me,ai].sort((a,b)=>a.y-b.y).forEach(man);
@@ -198,7 +197,7 @@ function draw(){
   else{text('1대1 길거리 농구',200,170,32,'#ffd166');['2분 동안 더 많이 넣으면 승리','넣으면 계속 공격, 10점 채우면 교대','슛: 꾹 눌러 점프, 초록에서 떼기','수비: 스틸, 상대가 뛰면 블록','돌파와 기술로 제치기'].forEach((t,i)=>text(t,200,240+i*34,17));
   text('난이도를 눌러 시작',200,440,20,'#3ddc84');['쉬움','보통','어려움'].forEach((t,i)=>{x.fillStyle=['#2a9d8f','#e09f3e','#c1121f'][i];x.fillRect(25+i*120,470,110,60);text(t,80+i*120,500,21)})}}
 }
-const pos=e=>{const r=c.getBoundingClientRect(),W=desktopMode?480:400;return{x:(e.clientX-r.left)*W/r.width-(desktopMode?40:0),y:(e.clientY-r.top)*640/r.height}};
+const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*640/r.height}};
 function joy(p){let dx=(p.x-80)/35,dy=(p.y-575)/35,l=Math.max(1,Math.hypot(dx,dy));stick.dx=dx/l;stick.dy=dy/l}
 c.onpointerdown=e=>{if(help){help=false;return}if(board){board=false;return}if(!started){const q=pos(e);if(q.x>120&&q.x<280&&q.y>550&&q.y<594){board=true;return}}if(!ac)try{ac=new AudioContext()}catch(_){}e.preventDefault();c.setPointerCapture(e.pointerId);const p=pos(e);
  if(!started){if(p.y>460&&p.y<545){lvl=p.x<140?0:p.x<260?1:2;reset();started=true}return}if(over){if(performance.now()-overAt>1000)menu();return}
@@ -209,8 +208,8 @@ onkeydown=e=>{if(naming)return;const k=e.code;if(k.startsWith('Arrow')||k=='Spac
  if(k=='Escape'){if(board){board=false;return}help=!help;for(const n in keys)keys[n]=false;return}if(help)return;keys[k]=true;
  if(board)return;
  if(!started){const n=['1','2','3'].indexOf(k.slice(-1));if(n>=0){lvl=n;reset();started=true}return}
- if(k=='Space')action(true);if(k.startsWith('Shift'))dash(me);if(k=='KeyE')skill(me)};
-onkeyup=e=>{if(naming)return;keys[e.code]=false;if(e.code=='Space'&&!help)action(false)};
+ if(k=='Space'||k=='KeyJ')action(true);if(k.startsWith('Shift')||k=='KeyK')dash(me);if(k=='KeyE'||k=='KeyL')skill(me)};
+onkeyup=e=>{if(naming)return;keys[e.code]=false;if((e.code=='Space'||e.code=='KeyJ')&&!help)action(false)};
 onblur=()=>{for(const n in keys)keys[n]=false};
 function guide(){
  if(!started){x.fillStyle='#457b9d';x.fillRect(120,550,160,44);text('🏆 기록 보기',200,572,18);
@@ -218,7 +217,7 @@ function guide(){
    LV.forEach((n,l)=>{const y=145+l*135;text(n,200,y,20,'#8ecae6');[0,1,2].forEach(i=>{const r=ranks[l][i];text((i+1)+'등  '+(r?r.n+'  '+r.s+'점':'-'),200,y+30+i*28,17)})});
    text('화면을 눌러 닫기',200,555,16,'#3ddc84')}}
  text('ESC : 조작키',200,634,11,'#ffffff88');if(!help)return;x.fillStyle='#000e';x.fillRect(0,0,400,628);text('조작키',200,120,32,'#ffd166');
- [['이동','방향키 / WASD'],['슛','Space 꾹 눌렀다 떼기'],['페이크','Space 짧게 톡'],['스틸 · 블록','수비 때 Space'],['돌파','Shift'],['기술','E + 방향'],['스텝백','E + 아래'],['크로스오버','E + 좌우'],['스핀 무브','E + 위 또는 그냥 E'],['난이도 선택','시작 화면에서 1 · 2 · 3']].forEach(([a,b],i)=>{text(a,110,190+i*36,16,'#8ecae6');text(b,270,190+i*36,15)});
+ [['이동','방향키 / WASD'],['슛','J 꾹 눌렀다 떼기'],['페이크','J 짧게 톡'],['스틸 · 블록','수비 때 J'],['돌파','K'],['기술','L + 방향'],['스텝백','L + 아래'],['크로스오버','L + 좌우'],['스핀 무브','L + 위 또는 그냥 L'],['난이도 선택','시작 화면에서 1 · 2 · 3']].forEach(([a,b],i)=>{text(a,110,190+i*36,16,'#8ecae6');text(b,270,190+i*36,15)});
  text('ESC를 다시 누르면 계속 (일시정지 중)',200,580,15,'#3ddc84')}
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;slow=Math.max(0,slow-dt);update(meter!==null&&own==me&&!ft?dt*.6:slow>0?dt*.45:dt);x.save();if(shake>0)x.translate((rnd()-.5)*shake*30,(rnd()-.5)*shake*30);draw();x.restore();guide();requestAnimationFrame(loop)}
