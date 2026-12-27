@@ -177,7 +177,7 @@ function arena(){bgl=lvl;bg=document.createElement('canvas');bg.width=440*S;bg.h
  line(200,118,200,70,'#667',9);const gl=x.createLinearGradient(155,36,245,94);gl.addColorStop(0,'#dff0ffaa');gl.addColorStop(.5,'#9cc4ee44');gl.addColorStop(1,'#dff0ff88');x.fillStyle=gl;x.fillRect(155,36,90,56);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(155,36,90,56);x.strokeStyle='#ff4127';x.strokeRect(184,60,32,24);
  x=main}
 function draw(){
- if(desktopMode){x.save();x.setTransform(S,0,0,S,0,0);x.fillStyle='#090d1a';x.fillRect(0,0,480,640);x.restore()}
+ if(desktopMode){x.save();x.setTransform(S,0,0,S,0,0);x.fillStyle='#090d1a';x.fillRect(0,0,480,640);x.fillStyle='#34486f';x.fillRect(0,494,480,146);x.restore()}
  if(bgl!=lvl)arena();x.drawImage(bg,-20,-20,440,680);
  if(net>0)for(let i=0;i<14;i++)circ(rnd()*400,36+rnd()*66,1.8,'#fff');
  [me,ai].sort((a,b)=>a.y-b.y).forEach(man);
